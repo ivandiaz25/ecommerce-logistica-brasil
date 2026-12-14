@@ -1,0 +1,16 @@
+ruta,mismo_estado,pedidos,pct_tarde,dias_entrega_promedio,nota_promedio,pedidos_tarde
+SP → SP,True,30722,4.6,7.9,4.24,1428.0
+SP → RJ,False,8154,14.1,16.2,3.87,1152.0
+SP → MG,False,7438,5.3,12.3,4.13,393.0
+SP → BA,False,2307,12.9,19.8,3.86,297.0
+SP → RS,False,3593,6.6,16.1,4.12,238.0
+SP → SC,False,2326,9.5,15.8,4.02,222.0
+SP → ES,False,1459,12.3,15.7,4.03,180.0
+SP → PR,False,3117,4.4,12.7,4.18,138.0
+SP → CE,False,969,13.7,21.2,3.96,133.0
+PR → RJ,False,970,12.1,17.2,3.87,117.0
+SP → PE,False,1131,9.8,18.9,4.03,111.0
+SP → GO,False,1421,7.5,15.9,4.05,106.0
+RJ → SP,False,1320,7.8,11.7,4.14,103.0
+MG → RJ,False,1138,8.3,14.1,4.13,94.0
+SP → MA,False,492,18.9,22.0,3.69,93.0

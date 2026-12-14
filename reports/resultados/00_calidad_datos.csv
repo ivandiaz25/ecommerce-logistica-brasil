@@ -1,0 +1,10 @@
+control,valor
+pedidos totales,99441
+pedidos con estado delivered,96478
+delivered sin fecha de entrega,8
+entrega registrada antes de la compra,0
+pedidos con más de una reseña,555
+reseñas duplicadas descartadas,559
+productos sin categoría,610
+pedidos entregados en la tabla limpia,96470
+pedidos entregados sin reseña,0

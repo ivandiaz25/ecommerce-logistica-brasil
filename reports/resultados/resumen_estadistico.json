@@ -1,0 +1,19 @@
+{
+  "prueba_mann_whitney": {
+    "n_tarde": 6534,
+    "n_a_tiempo": 89936,
+    "nota_media_tarde": 2.26,
+    "nota_media_a_tiempo": 4.28,
+    "u": 106112669.5,
+    "p_valor": 0.0,
+    "efecto_biserial_rangos": 0.639
+  },
+  "pareto_vendedores_top10": {
+    "pct_tardios_top10": 73.9,
+    "pct_pedidos_top10": 63.3
+  },
+  "prueba_recompra_180d": {
+    "z": 2.21,
+    "p_valor": 0.0271
+  }
+}
