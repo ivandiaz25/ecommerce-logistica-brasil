@@ -1,10 +1,10 @@
 # Puntualidad de entregas y satisfacción del cliente en un e-commerce brasileño
 
-**Análisis SQL + dashboard interactivo · 96.470 pedidos reales · Olist, 2016-2018**
+**Análisis SQL, dashboard interactivo y modelo predictivo con 96.470 pedidos reales de Olist (2016-2018)**
 
 [Ver el dashboard en vivo](https://ivandiaz25.github.io/dashboards/logistica/) · [Ver el caso de estudio en el portafolio](https://ivandiaz25.github.io/proyectos/ecommerce-logistica.html)
 
-> **En dos minutos.** César Ávila tomó los datos públicos del marketplace brasileño Olist y respondió una pregunta operativa: dónde se incumple la fecha de entrega prometida y cuánto le cuesta eso a la empresa. Los pedidos que llegan tarde reciben reseñas negativas (1 o 2 estrellas) en el 62,9 % de los casos, frente al 9,5 % de los que llegan a tiempo. El problema no está repartido de forma pareja: se concentra en la ruta São Paulo → Río de Janeiro, en los estados del Nordeste y en los picos de demanda de noviembre de 2017 y febrero-marzo de 2018.
+> **En dos minutos.** César Ávila tomó los datos públicos del marketplace brasileño Olist y respondió dos preguntas: dónde se incumple la fecha de entrega prometida y a qué clientes conviene llamar antes de que dejen una mala reseña. Los pedidos que llegan tarde reciben reseñas negativas (1 o 2 estrellas) en el 62,9 % de los casos, frente al 9,5 % de los que llegan a tiempo. El problema se concentra en la ruta São Paulo → Río de Janeiro, en los estados del Nordeste y en tres meses: noviembre de 2017 y febrero y marzo de 2018. Un modelo LightGBM, aplicado al momento de la entrega, encuentra el 44 % de las reseñas negativas en el 10 % de pedidos que marca como de mayor riesgo.
 
 ![Reseñas negativas según la puntualidad](reports/figures/resenas_negativas_por_retraso.png)
 
@@ -17,6 +17,7 @@ En un marketplace, el vendedor despacha y una transportadora entrega, pero la re
 1. ¿Qué tanto afecta un retraso a la calificación del cliente?
 2. ¿El problema es general o se concentra en ciertas rutas, estados, meses o vendedores?
 3. ¿Un mal primer pedido tiene consecuencias en la recompra?
+4. ¿Se puede saber, apenas se entrega un pedido, qué cliente va a dejar una mala reseña?
 
 ## 2. Datos
 
@@ -68,9 +69,9 @@ La nota media pasa de 4,28 en pedidos puntuales a 2,26 en pedidos tardíos. La p
 
 ![Retraso por estado](reports/figures/retraso_por_estado.png)
 
-### Los picos de demanda rompen la promesa
+### El retraso se dispara en pocos meses
 
-El porcentaje de pedidos tardíos subió a 12,4 % en noviembre de 2017 (Black Friday), y a 14,1 % y 19,0 % en febrero y marzo de 2018. En el resto del periodo osciló entre 1 % y 7,5 %.
+El porcentaje de pedidos tardíos subió a 12,4 % en noviembre de 2017, el mes del Black Friday, cuando los pedidos pasaron de 4.478 a 7.288. En febrero y marzo de 2018 llegó a 14,1 % y 19,0 % sin un salto de volumen parecido, así que ahí la causa debe buscarse en la operación logística. En el resto del periodo osciló entre 1 % y 7,5 %.
 
 ![Tendencia mensual](reports/figures/tendencia_mensual.png)
 
@@ -82,7 +83,25 @@ El 10 % de los vendedores con más pedidos tardíos explica el 73,9 % de los ret
 
 ### Recompra: diferencia pequeña pero consistente
 
-Para que todos los clientes tuvieran el mismo tiempo de observación, se tomaron solo los primeros pedidos anteriores a febrero de 2018 y una ventana de 180 días. Volvió a comprar el 3,08 % de quienes recibieron su primer pedido a tiempo y el 2,26 % de quienes lo recibieron tarde (z = 2,43; p = 0,015). Es una asociación, no una prueba de causalidad, y el nivel de recompra es bajo en ambos grupos.
+Para que todos los clientes tuvieran el mismo tiempo de observación, se tomaron solo los primeros pedidos anteriores a febrero de 2018 y una ventana de 180 días. Volvió a comprar el 3,07 % de quienes recibieron su primer pedido a tiempo y el 2,33 % de quienes lo recibieron tarde (z = 2,21; p = 0,027). Es una asociación, no una prueba de causalidad, y el nivel de recompra es bajo en ambos grupos.
+
+### Modelo: a quién llamar apenas se entrega el pedido
+
+`src/modelo_resena.py` entrena un LightGBM con los pedidos comprados hasta diciembre de 2017 (43.693) y lo evalúa con los de enero a agosto de 2018 (52.777), sin mezclar fechas. Usa solo lo que se conoce al momento de la entrega: días de retraso frente a la fecha prometida, tiempo total de entrega, número de ítems y de vendedores, valor, flete, peso, si vendedor y cliente están en el mismo estado, y la tasa histórica de reseñas negativas del vendedor, la categoría y la ruta. Esas tasas se calcularon fuera de pliegue (5 pliegues) en entrenamiento y solo con 2017 para la prueba.
+
+| Prueba (ene-ago 2018) | Valor |
+|---|---:|
+| Reseñas negativas en el periodo | 13,7 % |
+| ROC-AUC | 0,77 |
+| PR-AUC | 0,50 |
+| Reseñas negativas encontradas llamando al 10 % de mayor riesgo | 44,1 % |
+| Acierto en ese 10 % | 60,4 % |
+
+Llamar solo a los pedidos tardíos (7,7 % de los pedidos) cubre el 35,8 % de las reseñas negativas con un acierto de 63,4 %. Con el mismo número de llamadas, la lista del modelo cubre el 38,4 % con un acierto de 68,1 %, y se puede ampliar hasta donde alcance el equipo. Los días de retraso son la variable más importante (37 % de la ganancia del modelo), lo que confirma el análisis descriptivo.
+
+También se probó un modelo para predecir el retraso al momento de la compra (`src/modelo_retraso.py`). Apenas superó a la tasa histórica de la ruta (ROC-AUC 0,65 frente a 0,63) y por eso no se llevó a la recomendación: con la información disponible antes del despacho no se anticipa bien el retraso.
+
+![Captura de reseñas negativas](reports/figures/modelo_resena_captura.png)
 
 ## 5. Recomendaciones
 
@@ -91,6 +110,7 @@ Para que todos los clientes tuvieran el mismo tiempo de observación, se tomaron
 3. **Planificar capacidad logística antes de los picos.** Noviembre y el primer trimestre concentraron los peores meses.
 4. **Seguimiento de vendedores con un indicador de puntualidad.** Un umbral natural es el percentil 90 (11,5 % de pedidos tardíos) entre vendedores con volumen relevante.
 5. **Avisar al cliente cuando el pedido viene con retraso.** Las reseñas negativas pasan de 13 % a 32 % con apenas 1 a 3 días de retraso. Un aviso a tiempo es la intervención más barata para probar con un experimento A/B.
+6. **Llamar cada día a los clientes que el modelo marca como de mayor riesgo**, empezando por el 10 % superior, y medir con un grupo de control si la llamada cambia la reseña.
 
 ## 6. Limitaciones
 
@@ -101,9 +121,8 @@ Para que todos los clientes tuvieran el mismo tiempo de observación, se tomaron
 
 ## 7. Próximos pasos
 
-- Un modelo que estime, al momento de la compra, la probabilidad de que el pedido llegue tarde (ruta, vendedor, categoría, peso, mes).
-- Incluir la distancia entre vendedor y cliente con la tabla de geolocalización.
-- Una versión del tablero en Power BI con el mismo modelo de datos.
+- Incluir la distancia real entre vendedor y cliente con la tabla de geolocalización, para volver a intentar la predicción del retraso antes del despacho.
+- Un experimento con grupo de control para medir cuántas reseñas negativas evita la llamada.
 
 ## 8. Estructura del repositorio
 
@@ -120,7 +139,9 @@ ecommerce-logistica-brasil/
 └── src/
     ├── descargar_datos.py
     ├── etl.py            carga, limpieza y controles de calidad
-    └── analisis.py       ejecuta el SQL, pruebas estadísticas, figuras y datos del dashboard
+    ├── analisis.py       ejecuta el SQL, pruebas estadísticas, figuras y datos del dashboard
+    ├── modelo_resena.py  modelo de riesgo de reseña negativa con separación temporal
+    └── modelo_retraso.py experimento descartado: retraso al momento de la compra
 ```
 
 ## 9. Cómo ejecutarlo
@@ -133,11 +154,12 @@ pip install -r requirements.txt
 python -m src.descargar_datos
 python -m src.etl
 python -m src.analisis
+python -m src.modelo_resena
 ```
 
 Para ver el dashboard en el computador, abrir `dashboard/index.html` en el navegador después de ejecutar `src.analisis`.
 
-**Herramientas:** SQL (DuckDB), Python (pandas, SciPy, Matplotlib), JavaScript (Plotly.js).
+**Herramientas:** SQL (DuckDB), Python (pandas, SciPy, scikit-learn, LightGBM, Matplotlib), JavaScript (Plotly.js).
 
 ---
 

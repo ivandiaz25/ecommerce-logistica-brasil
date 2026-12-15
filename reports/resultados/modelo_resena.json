@@ -1,0 +1,33 @@
+{
+  "entrenamiento": {
+    "pedidos": 43693,
+    "pct_negativas": 12.5,
+    "periodo": "2016-09-15 a 2017-12-31"
+  },
+  "prueba": {
+    "pedidos": 52777,
+    "pct_negativas": 13.7,
+    "periodo": "2018-01-01 a 2018-08-29"
+  },
+  "roc_auc": 0.769,
+  "pr_auc": 0.5041,
+  "captura_top10_pct": 44.1,
+  "precision_top10_pct": 60.4,
+  "solo_tardios": {
+    "pct_pedidos": 7.7,
+    "captura_pct": 35.8,
+    "precision_pct": 63.4
+  },
+  "modelo_mismo_volumen_que_tardios": {
+    "captura_pct": 38.4,
+    "precision_pct": 68.1
+  },
+  "importancia_top": {
+    "retraso_dias": 36.8,
+    "neg_vendedor": 8.9,
+    "dias_entrega": 7.8,
+    "n_items": 6.8,
+    "peso_g": 5.3,
+    "flete": 5.1
+  }
+}

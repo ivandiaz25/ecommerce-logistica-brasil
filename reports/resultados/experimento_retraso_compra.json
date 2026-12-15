@@ -1,0 +1,7 @@
+{
+  "roc_auc_modelo": 0.6508,
+  "roc_auc_tasa_ruta": 0.6255,
+  "pr_auc_modelo": 0.1287,
+  "pr_auc_tasa_ruta": 0.1228,
+  "pct_tarde_prueba": 7.73
+}
